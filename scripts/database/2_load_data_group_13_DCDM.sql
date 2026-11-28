@@ -59,7 +59,7 @@ CREATE TABLE stg_analysis (
   file VARCHAR(40), gene_symbol VARCHAR(60),
   INDEX (analysis_id), INDEX (gene_accession_id), INDEX (allele_symbol),
   INDEX (parameter_stable_id));
-LOAD DATA LOCAL INFILE '${project}/Data/Cleaned_Data_1.csv' INTO TABLE stg_analysis
+LOAD DATA LOCAL INFILE '${project}/Data/Cleaned_Data.csv' INTO TABLE stg_analysis
   FIELDS TERMINATED BY ',' 
   IGNORE 1 LINES;
 
