@@ -30,6 +30,13 @@ A full collection of unprocessed datasets used to create the database.
 To ensure reproducibility, we created a renv environment so that our collaborator can use the exact same R and Package versions as us when running/editing our code.
 
 
+# Author Contribution Statement:
+
+
+> T.O. coordinated the project, egressed data from the TRE, integrated the data-cleaning pipeline, and finalised the database schema with input from all members. T.O. implemented the clustering analyses and developed the interactive dashboard, including the querying, distance calculation, and dimension-reduction scripts.
+M.B. developed the IMPC data cleaning and validation scripts, including the capitalisation quality-control checks.
+E.-M.C. developed the quality-control checks for the raw and Group 13 datasets, designed the parameter groupings and implemented them, generating the associated results tables.
+U.A.K. implemented the database creation script, populated the database, and rebuilt and validated the parameter identifiers.
 
 
 
