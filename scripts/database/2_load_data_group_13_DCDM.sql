@@ -1,5 +1,5 @@
 
--- Group 13: load the data into CurlyDB (simple version)
+-- Group 13: load the data into CurlyDB 
 -- 
 -- Run AFTER 1_create_database_group_13_DCDM.sql
 --
