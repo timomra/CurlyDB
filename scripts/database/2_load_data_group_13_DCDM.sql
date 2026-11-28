@@ -49,7 +49,7 @@ DROP TABLE IF EXISTS stg_analysis, stg_params, stg_proc, stg_members, stg_diseas
 -- allele_symbol is COLLATE utf8mb4_bin: compared letter by letter, so
 -- capitals matter (MGI has alleles that differ only in their capitals)
 CREATE TABLE stg_analysis (
-  row_no VARCHAR(10), gene_accession_id VARCHAR(20), analysis_id VARCHAR(20),
+  row_no VARCHAR(10), analysis_id VARCHAR(20), gene_accession_id VARCHAR(20),
   strain_name VARCHAR(60), mouse_life_stage VARCHAR(30), parameter_stable_id VARCHAR(40),          -- all columns in same order as file
   parameter_name VARCHAR(200), p_value VARCHAR(40),                                                -- everything varchar staging table has no rules
   allele_symbol VARCHAR(100) COLLATE utf8mb4_bin,
@@ -60,7 +60,7 @@ CREATE TABLE stg_analysis (
   INDEX (analysis_id), INDEX (gene_accession_id), INDEX (allele_symbol),
   INDEX (parameter_stable_id));
 LOAD DATA LOCAL INFILE '${project}/Data/Cleaned_Data_1.csv' INTO TABLE stg_analysis
-  FIELDS TERMINATED BY ',' ENCLOSED BY '"'
+  FIELDS TERMINATED BY ',' 
   IGNORE 1 LINES;
 
 -- Parameters (Parameters_withGroups.csv)
@@ -164,15 +164,28 @@ LOAD DATA LOCAL INFILE '${project}/Data/HOM_MouseHumanSequence.rpt' INTO TABLE s
 -- NULLIF(x, 'NA')  gives NULL if x is 'NA' (how R writes a missing value) - basically converting na to null for SQL
 
 UPDATE stg_analysis SET
-  gene_accession_id   = NULLIF(TRIM(gene_accession_id), 'NA'),
-  analysis_id         = NULLIF(TRIM(analysis_id), 'NA'),
-  strain_name         = NULLIF(TRIM(strain_name), 'NA'),
-  mouse_life_stage    = NULLIF(TRIM(mouse_life_stage), 'NA'),
-  parameter_stable_id = NULLIF(TRIM(parameter_stable_id), 'NA'),
-  parameter_name      = NULLIF(TRIM(parameter_name), 'NA'),
-  p_value             = NULLIF(TRIM(p_value), 'NA'),
-  allele_symbol       = NULLIF(TRIM(allele_symbol), 'NA'),
-  gene_symbol         = NULLIF(TRIM(gene_symbol), 'NA');
+  row_no               = NULLIF(TRIM(BOTH '"' FROM TRIM(row_no)), 'NA'),
+  analysis_id          = NULLIF(TRIM(BOTH '"' FROM TRIM(analysis_id)), 'NA'),
+  gene_accession_id    = NULLIF(TRIM(BOTH '"' FROM TRIM(gene_accession_id)), 'NA'),
+  strain_name          = NULLIF(TRIM(BOTH '"' FROM TRIM(strain_name)), 'NA'),
+  mouse_life_stage     = NULLIF(TRIM(BOTH '"' FROM TRIM(mouse_life_stage)), 'NA'),
+  parameter_stable_id  = NULLIF(TRIM(BOTH '"' FROM TRIM(parameter_stable_id)), 'NA'),
+  parameter_name       = NULLIF(TRIM(BOTH '"' FROM TRIM(parameter_name)), 'NA'),
+  p_value              = NULLIF(TRIM(BOTH '"' FROM TRIM(p_value)), 'NA'),
+  allele_symbol        = NULLIF(TRIM(BOTH '"' FROM TRIM(allele_symbol)), 'NA'),
+  lacz_blood           = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_blood)), 'NA'),
+  lacz_brain           = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_brain)), 'NA'),
+  lacz_colon           = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_colon)), 'NA'),
+  lacz_eye             = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_eye)), 'NA'),
+  lacz_heart           = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_heart)), 'NA'),
+  lacz_kidney          = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_kidney)), 'NA'),
+  lacz_liver           = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_liver)), 'NA'),
+  lacz_lung            = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_lung)), 'NA'),
+  lacz_skeletal_muscle = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_skeletal_muscle)), 'NA'),
+  lacz_skin            = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_skin)), 'NA'),
+  lacz_vascular_system = NULLIF(TRIM(BOTH '"' FROM TRIM(lacz_vascular_system)), 'NA'),
+  file                 = NULLIF(TRIM(BOTH '"' FROM TRIM(file)), 'NA'),
+  gene_symbol          = NULLIF(TRIM(BOTH '"' FROM TRIM(gene_symbol)), 'NA');
 DELETE FROM stg_analysis WHERE analysis_id IS NULL;          -- empty rows at bottom of data full of NA
 
 UPDATE stg_params SET parameterId = TRIM(parameterId), name = TRIM(name),
