@@ -352,8 +352,8 @@ WHERE b.mp_ids <> '';
 
 
 -- mammalian_phenotypes_orthologs: which phenotypes each gene pair has
--- (a) split the MP lists once into a small table: one row per gene pair + MP ID
-CREATE TABLE stg_mp_split (entrez_id VARCHAR(40), mgi_id VARCHAR(40), mp_id VARCHAR(20),
+-- (a) split the MP lists once into a small table: one row per gene pair + MP ID                        
+CREATE TABLE stg_mp_split (entrez_id VARCHAR(40), mgi_id VARCHAR(40), mp_id VARCHAR(20),     -- done as prior to this mysql would hang up on trim substring code
   INDEX (entrez_id));
 INSERT INTO stg_mp_split (entrez_id, mgi_id, mp_id)
 SELECT DISTINCT b.entrez_id, b.mgi_id, TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(b.mp_ids, ',', s.n), ',', -1))
