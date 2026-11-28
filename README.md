@@ -1,6 +1,5 @@
 # CurlyDB <br>
 <img src="Dashboard/Images/CurlyMouse_Big_blank.png" alt="CurlyMouse" width="200"><br>
-
 ### `Dashboard/`
 
 The Dashboard can be run from `App.R`. Scripts required to run the dashboard are found under `scripts/Clustering`
