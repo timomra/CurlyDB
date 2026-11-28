@@ -100,7 +100,7 @@ CREATE TABLE stg_disease (
   do_term VARCHAR(400), do_id VARCHAR(40), genotype_ids TEXT,
   mouse_symbol VARCHAR(60), mgi_id VARCHAR(40),
   INDEX (hgnc_id), INDEX (mgi_id));
-LOAD DATA LOCAL INFILE '${project}/Data/Disease_information_clean.txt' INTO TABLE stg_disease
+LOAD DATA LOCAL INFILE '${project}/Data/Disease_information.txt' INTO TABLE stg_disease
   FIELDS TERMINATED BY '\t'
   IGNORE 18 LINES;           -- top of file has #comments
 
@@ -110,7 +110,7 @@ CREATE TABLE stg_bespoke (
   human_symbol VARCHAR(60), entrez_id VARCHAR(40), mouse_symbol VARCHAR(60),
   mgi_id VARCHAR(40), mp_ids TEXT, empty_end VARCHAR(200),                      -- mp ids given TEXT as can have many
   INDEX (mgi_id), INDEX (entrez_id));
-LOAD DATA LOCAL INFILE '${project}/Data/bespokeTask_clean.txt' INTO TABLE stg_bespoke
+LOAD DATA LOCAL INFILE '${project}/Data/bespokeTask.txt' INTO TABLE stg_bespoke
   FIELDS TERMINATED BY '\t';
 
 -- Chromosome 3 genes, transcripts and exons (chrom3_clean.txt)
@@ -118,7 +118,7 @@ CREATE TABLE stg_chrom3 (
   gene_stable_id VARCHAR(40), transcript_stable_id VARCHAR(40), gene_name VARCHAR(60),
   exon_stable_id VARCHAR(40), exon_start VARCHAR(20), exon_end VARCHAR(20), exon_rank VARCHAR(10),
   INDEX (gene_stable_id), INDEX (transcript_stable_id));
-LOAD DATA LOCAL INFILE '${project}/Data/chrom3_clean.txt' INTO TABLE stg_chrom3
+LOAD DATA LOCAL INFILE '${project}/Data/chrom3.txt' INTO TABLE stg_chrom3
   FIELDS TERMINATED BY '\t'
   IGNORE 1 LINES;
 
