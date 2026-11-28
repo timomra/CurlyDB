@@ -1,5 +1,5 @@
 
--- Group 13: load the data into CurlyDB 
+-- Group 13: load the data into CurlyDB (simple version)
 -- 
 -- Run AFTER 1_create_database_group_13_DCDM.sql
 --
@@ -23,7 +23,7 @@
 -- ============================================================================
 
 -- CHANGE THIS ONE LINE to your project folder 
-@set project = C:/PATH/TO/PROJECT
+@set project = C:/Users/ozzie/Desktop/DCDM_GROUP_PROJECT/dump    
 -- 
 
 USE CurlyDB;
@@ -350,14 +350,24 @@ FROM stg_bespoke b
 JOIN stg_seq s ON s.n <= LENGTH(b.mp_ids) - LENGTH(REPLACE(b.mp_ids, ',', '')) + 1      -- trick to get right count regardless of length of list
 WHERE b.mp_ids <> '';
 
+
 -- mammalian_phenotypes_orthologs: which phenotypes each gene pair has
-INSERT INTO Mammalian_phenotypes_orthologs (mammalian_phenotype_id, Ortholog_id)
-SELECT DISTINCT TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(b.mp_ids, ',', s.n), ',', -1)), o.Ortholog_id
+-- (a) split the MP lists once into a small table: one row per gene pair + MP ID
+CREATE TABLE stg_mp_split (entrez_id VARCHAR(40), mgi_id VARCHAR(40), mp_id VARCHAR(20),
+  INDEX (entrez_id));
+INSERT INTO stg_mp_split (entrez_id, mgi_id, mp_id)
+SELECT DISTINCT b.entrez_id, b.mgi_id, TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(b.mp_ids, ',', s.n), ',', -1))
 FROM stg_bespoke b
 JOIN stg_seq s ON s.n <= LENGTH(b.mp_ids) - LENGTH(REPLACE(b.mp_ids, ',', '')) + 1
-JOIN stg_hom h ON h.entrez_id = b.entrez_id
-JOIN Orthologs_human_mouse o ON o.HGNC_id = h.hgnc_id AND o.Mouse_gene_id = b.mgi_id
 WHERE b.mp_ids <> '';
+
+-- (b) link each MP ID to its ortholog pair
+INSERT INTO Mammalian_phenotypes_orthologs (mammalian_phenotype_id, Ortholog_id)
+SELECT DISTINCT m.mp_id, o.Ortholog_id
+FROM stg_mp_split m
+JOIN stg_hom h ON h.entrez_id = m.entrez_id
+JOIN Orthologs_human_mouse o ON o.HGNC_id = h.hgnc_id AND o.Mouse_gene_id = m.mgi_id;
+DROP TABLE stg_mp_split;
 
 -- Human_disease_ontologies: one row per disease
 INSERT INTO Human_disease_ontologies (Disease_ontology_id, Disease_ontology_term)
