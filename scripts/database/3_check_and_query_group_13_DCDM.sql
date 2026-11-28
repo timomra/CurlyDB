@@ -15,17 +15,12 @@
 
 USE CurlyDB;
 
--- Q1. Overview: allele, number of tests and significant resultsper gene
-SELECT g.Gene_symbol,g.gene_accession_id, al.allele_id, al.Allele_symbol,
-COUNT(*) AS tests,
-SUM(an.p_value < 0.05) AS
-
 
 -- CHECK - are all five genes in the database
 
 SELECT g.Gene_symbol, g.gene_accession_id, g.gene_stable_id
 FROM Mouse_genes g
-WHERE g.Gene_symbol IN ('Mmp15', 'Aldh3a1', 'Nr1h3', 'Rb12', 'Ednra')
+WHERE g.Gene_symbol IN ('Mmp15', 'Aldh3a1', 'Nr1h3', 'Rbl2', 'Ednra')
 ORDER BY g.Gene_symbol;
 
 
@@ -42,8 +37,8 @@ SUM(an.p_value < 0.05) AS p_below_0_005,
 SUM(an.p_value < 1e-4) AS p_below_1e_4      -- 1e-4 = 0.0001
 FROM Mouse_genes g 
 JOIN Analyses an ON an.gene_accession_id = g.gene_accession_id
-LEFT JOIN Mouse_alleles al ON al.allele_id = an.allele.id
-WHERE g.Gene_symbol IN ('Mmp15', 'Aldh3a1', 'Nr1h3', 'Rb12', 'Ednra')
+LEFT JOIN Mouse_alleles al ON al.allele_id = an.allele_id
+WHERE g.Gene_symbol IN ('Mmp15', 'Aldh3a1', 'Nr1h3', 'Rbl2', 'Ednra')
 GROUP BY g.Gene_symbol, g.gene_accession_id, al.allele_id, al.Allele_symbol
 ORDER BY g.Gene_symbol;
 
@@ -58,7 +53,7 @@ ORDER BY g.Gene_symbol;
 -- GROUP BY an.analyst_id keeps one row per analysis.
 -- LEFT JOIN: parameters with no name or no group still show
 SELECT g.Gene_symbol, p.parameter_name,
-GROUP_CONCAT(DISTINCT pg.group_name ORDER BY pg.group_name SEPARATOR', ')
+GROUP_CONCAT(DISTINCT pg.group_name ORDER BY pg.group_name SEPARATOR', ') AS parameter_groups,
 pr.procedure_name, m.strain_name, m.mouse_life_stage, an.p_value
 FROM Mouse_genes g
 JOIN Analyses an ON an.gene_accession_id = g.gene_accession_id
