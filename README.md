@@ -1,8 +1,11 @@
 # CurlyDB <br>
-<img src="Dashboard/Images/CurlyMouse_Big_blank.png" alt="CurlyMouse" width="200"><br>
+<img src="Dashboard/Images/CurlyMouse_Big_blank.png" alt="CurlyMouse" width="200">
+
 ### `Dashboard/`
 
-The Dashboard can be run from `App.R`. Scripts required to run the dashboard are found under `scripts/Clustering`
+The Dashboard can be run from `app.R`.
+
+Scripts required to run the dashboard are found under `scripts/Clustering`
 
 ### `Results/`
 
@@ -22,11 +25,13 @@ A full collection of unprocessed datasets used to create the database.
 
 >  See `Database/README.md` to view the schema. 
 
-> see `.dump` to download the full database.
+> see `dump-curlydb-202611282215.sql` to download the full database.
 
 ### `renv/`
 
 To ensure reproducibility, we created a renv environment so that our collaborator can use the exact same R and Package versions as us when running/editing our code.
+
+
 
 
 # Author Contribution Statement:
