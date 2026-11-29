@@ -18,8 +18,6 @@ data_clean <- data_all
 # import the SOP
 sop <- read.csv("Data/IMPC_SOP_2026.csv")
 
-
-
 # ============================================================
 # 2. MISSING-VALUE ASSESSMENT
 # ============================================================
@@ -324,7 +322,6 @@ sum(long_lacz_values != "tissue not available")
 # Define the permitted LacZ category
 valid_lacz_category <- "tissue not available"
 
-
 # ============================================================
 # 11.1 CAPITALISATION AND WHITESPACE
 # ============================================================
@@ -375,7 +372,6 @@ sum(unlist(lapply(data_clean[lacz_fields], function(x) {
 # No matching capitalisation or whitespace inconsistencies remain
 # Original values were preserved in data_all and lacz_simple_changes
 # No analysis records were removed
-
 
 # ============================================================
 # 11.2 PUNCTUATION CORRECTIONS
@@ -466,7 +462,6 @@ invalid_lacz_values <- unlist(lapply(lacz_fields, function(field) {
 sum(invalid_lacz_counts)
 sort(table(invalid_lacz_values), decreasing = TRUE)
 
-
 # ============================================================
 # 12.1 INVESTIGATE REMAINING LENGTH ERRORS
 # ============================================================
@@ -493,7 +488,6 @@ print(lacz_length_anomaly)
 # The remaining anomaly was "no expression asdasdasd" in lacz_lung
 # This value required source-level investigation before correction
 # No values were modified during this investigation
-
 
 # ============================================================
 # 12.2 CORRECT AND VALIDATE THE LACZ ANOMALY
@@ -621,7 +615,6 @@ nrow(lacz_category_changes)
 # Corrections addressed capitalisation, whitespace and punctuation
 # All identified values were standardised to their matching SOP categories
 # Original values were preserved in data_all and lacz_category_changes
-
 
 # ============================================================
 # 13.2 VALIDATE FINAL LACZ CATEGORIES
@@ -905,7 +898,6 @@ sum(!is.na(data_clean$gene_symbol) &
 # Original values were preserved in data_all and gene_whitespace_changes
 # No missing values or analysis records were removed
 
-
 # ============================================================
 # 19.2 GENE-SYMBOL FORMATTING
 # ============================================================
@@ -1035,7 +1027,6 @@ print(remaining_allele_whitespace)
 # Missing-value counts were unchanged
 # No analysis records were removed
 
-
 # ============================================================
 # 21.2 PUNCTUATION CORRECTIONS
 # ============================================================
@@ -1122,7 +1113,6 @@ nrow(allele_bracket_issues)
 # Load the IMPC parameter reference file
 parameters <- read.csv("Data/IMPC_parameter_description.txt",
                        strip.white = TRUE)
-
 
 # ============================================================
 # 23.1 REFERENCE-VERIFIED CORRECTIONS
@@ -1323,13 +1313,14 @@ data_clean$parameter_stable_id <-  rebuilt_ids
 # Count corrections
 nrow(parameter_rebuild_changes)
 
-##QC Results:
+## QC Results:
 # Underscores inserted inside ID components were not removed by earlier steps
 # (e.g. IMPC_E_YE_012_001, IMP_C_DXA_004_001)
 # All underscores were removed and re-inserted at fixed positions
 # 175 paramter IDs were corrected
 # Original values were preserved in data_all and parameter_rebuild_changes
 # No analysis records were removed
+
 # ============================================================
 # 24.4 FINAL VALIDATION
 # ============================================================
@@ -1498,7 +1489,7 @@ stopifnot(remaining_mismatches == 0)
 # No analysis records were removed
 
 # ============================================================
-# 28. DUPLICATE REMOVAL AND FINAL QC
+# 28. DUPLICATES REMOVAL AND FINAL QC
 # ============================================================
 
 # Record duplicate analysis IDs before removal
