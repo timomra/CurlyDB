@@ -3,10 +3,11 @@ library(shiny)
 library(shinythemes)
 library(shinydashboard)
 library(shinyFiles)
+library(DT)
 
 
 addResourcePath("images", "Images")
-addResourcePath("db","../Database")
+addResourcePath("db","../Database/images")
 
 # ============================================================================ #
 # ============================== User interface ============================== #
@@ -46,51 +47,85 @@ ui <-  dashboardPage(
       tabItem(
         tabName = "Home",
         fixedRow(
-          box(
-            title=h1("Welcome to CurlyDB!"),
-            p("Instructions:"),
-            p("1. (optional*) Select desired significance level and random seed"),
-            p("2. Move to the desired analysis"),
-            
-            tags$img(src = "images/CurlyMouse_Big_white.png", height = "235px",
-                     style = "display: block; margin: 0 auto;"),
-            
-            style="display: block; margin: 0 auto;"
+          column(
+            width=6,
+              box(
+                width = 12,
+                title=h1(strong("Welcome to CurlyDB!")),
+                p(strong("Setup Instructions:")),
+                p("1. Connect to the database"),
+                p("2. Adjust desired significance level and random seed"),
+    
+                tags$img(src = "images/CurlyMouse_Big_white.png", height = "250px",
+                         style = "display: block; margin: 0 auto;"),
+                
+                style="display: block; margin: 0 auto;"
+              ),
+              box(
+                width = 12,
+                title=h1("Additional Information"),
+                h4(strong("Links:")),
+                "Our Github:",
+                tags$a(href="https://github.com/timomra/CurlyDB", "https://github.com/timomra/CurlyDB"),br(),br(),
+                
+                h4(strong("Database Schema:")),            
+                tags$img(src = "db/Schema.svg", height = "350px",
+                         style = "display: block; margin: 0 auto;")            
+                ),
           ),
-          box(
-            h3("Random Seed"),
-            "This ensures the clustering output is reproducible",
-            br(),
-            br(),
-            numericInput("randomseed", label="Enter any number:", value = 67)
-          ),
-          box(
-            h3("Significance Level"),
-            "We recomend using IMPC's standard cutoff of P < 0.0001",
-            tags$a(href="https://www.mousephenotype.org/help/data-analysis/statistical-analysis/", "(IMPC official website)"),
-            br(),
-            br(),
-            numericInput("Signif_level", label="Enter Significance Level:", value = 0.0001)
-          )
-          
-        ),
-        
-        fixedRow(
-          box(
-            title=h3("Database Schema"),            
-            tags$img(src = "db/Schema.svg", height = "350px",
-                     style = "display: block; margin: 0 auto;"),
-            
-            
-          ),
-          box(
-            title= h3("Links:"),
-            "Our Github:",
-            tags$a(href="https://github.com/timomra/CurlyDB", "https://github.com/timomra/CurlyDB")
-          )
-        ) 
+          column(
+            width=6,
+              box(
+                width = 12,
+                # DB connection
+                title=h3("Database Connection"),
+                
+                uiOutput("connection_status"),
+                
+                
+                textInput(inputId = "db_host",
+                          label="Server Host:","localhost"),
+                
+                numericInput(inputId = "db_port",
+                          label="port:",3306),
+                
+                textInput(inputId = "db_dbname",
+                          label="Database Name:","curlydb"),
+                
+                textInput(inputId = "db_username",
+                          label="Username:","root"),
+                
+                textInput(inputId = "db_password",
+                          label="Password:","password"),
+                
+                actionButton("test_connection", strong("test_connection"), class="btn-info"),
+                
+                verbatimTextOutput("connection_failure")
+
+                
+              ),
+              box(
+                width = 12,
+                title=h3("Adjust Parameters"),
+                h4(strong("Significance Level")),
+                "We recomend using IMPC's standard cutoff of P < 0.0001",
+                tags$a(href="https://www.mousephenotype.org/help/data-analysis/statistical-analysis/", "(IMPC official website)"),
+                br(),
+                br(),
+                numericInput("Signif_level", label="Enter Significance Level:", value = 0.0001),
+                
+                h4(strong("Random Seed")),
+                "This ensures the clustering output is reproducible",
+                br(),
+                br(),
+                numericInput("randomseed", label="Enter any number:", value = 67)
+
+              ),
+        )
+        )
+         
       ),
-      
+                  
       # ==== Phenotype Analysis ======
       # ==============================
       tabItem(
@@ -199,10 +234,10 @@ ui <-  dashboardPage(
           ),
           
           box(
+            dataTableOutput("clusters")
           ) 
         )
-      ),
-      
+      ), 
       
       # ==============================
       # ====== Tissue Analysis =======
@@ -210,8 +245,11 @@ ui <-  dashboardPage(
       tabItem(
         tabName = "Tissue_Analysis",
         
-        
-        
-        
       )
+      
+      
     )))
+
+
+
+
