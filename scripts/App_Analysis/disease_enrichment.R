@@ -1,25 +1,11 @@
 # ============================================================
 # Disease Ontology Enrichment
 # ============================================================
-
 library(clusterProfiler)
-library(MariaDB)
-
-#conn <- dbConnect(
-#  MariaDB(),
-#  host="localhost",
-#  # arguments that can 
-#  port = 3306,
-#  username = "root",
-#  password = "YOUR PASSWORD",
-#  dbname   = "curlydb"
-# )
+library(RMariaDB)
 
 
-disease_enrichment_sql <- function(genes, connection,
-                               fdr_cutoff = 0.05,
-                               min_overlap = 2) {
-  
+disease_enrichment_sql <- function(genes, connection,fdr_cutoff = 0.05, min_overlap = 2) {
   # Returns disease terms with BH-adjusted p < 0.05
   # and at least two overlapping genes by default
   # Optional background_genes specifies the eligible gene universe

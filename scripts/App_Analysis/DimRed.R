@@ -22,7 +22,7 @@ get_embeddings <- function(in_dist_matrix,random_seed,dimred_method,hyper_param 
   }
   
   # Perform t-SNE
-  if (dimred_method =="tsne"){
+  if (dimred_method =="tsne"){ 
     # Fortunately, the UMAP function gives us a df with 
     t <- tsne(
       as.dist(in_dist_matrix),perplexity = hyper_param,
@@ -62,14 +62,6 @@ plot_dimred <- function(embeddings_df,include_clusters,cluster_df){
   return(p)
 }
 
-
-
-
-#e <- get_embeddings(
-#  in_dist_matrix= ph_dist_matrix,
-#  random_seed = 67,
-#  dimred_method = "umap",
-#  hyper_param = 5)
 
 
 

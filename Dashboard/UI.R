@@ -228,13 +228,18 @@ ui <-  dashboardPage(
           height=5000,width=1500,
           
           box(
-            
-            selectInput("select_cluster", label = "Select cluster:", choices = NULL)
-            
-          ),
+          title= h3(strong("5. Disease Gene Enrichment")),
+          selectInput("select_cluster", label =  h4(strong("Select Cluster")), choices = NULL),
+          actionButton("run_DO_enrichment",label ="Run Disease Ontology Enrichment Analysis", class="btn-danger"),
           
+          conditionalPanel(
+            condition="input.run_DO_enrichment > 0",
+            dataTableOutput("DO_result")
+          )
+          ),
           box(
-            dataTableOutput("clusters")
+            h4(strong("View Clusters")),
+            dataTableOutput("cluster_table")
           ) 
         )
       ), 

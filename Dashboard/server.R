@@ -6,6 +6,8 @@ source("../Scripts/App_Analysis/ClusterHeatMap.R")
 source("../Scripts/App_Analysis/K_medoids.R")
 source("../Scripts/App_Analysis/DimRed.R")
 source("../Scripts/App_Analysis/connect_database.R")
+source("../Scripts/App_Analysis/View_Clusters.R")
+source("../Scripts/App_Analysis/disease_enrichment.R")
 
 
 phenotype_data_queried          = FALSE
@@ -131,7 +133,6 @@ server <- function(input, output, session){
           )  
         )
       }
-    
   )
   
   # Tell the user when the calculation is finished
@@ -170,6 +171,7 @@ server <- function(input, output, session){
         k= input$k_pheno
       ))
       
+      # Update the select cluster widget with the number of clusters we now have
       updateSelectInput(session, "select_cluster",
                         choices = seq_len(input$k_pheno),
                         selected = 1)
@@ -183,7 +185,6 @@ server <- function(input, output, session){
     clusters()
     "Clustering Complete!"
   })
-  
   
   # ==== Visualise phenotypes dimension reduction plot === #
   # ====================================================== #
@@ -208,7 +209,65 @@ server <- function(input, output, session){
           cluster_df = clusters()
         )
       )})
-}
+  
+  
+  
+  # ============= Display Selected Clusters ============== #
+  # ====================================================== #
+  # We will be using the selected cluster data as a reactive conductor, so we use 
+  # event reactive
+  display_table <- eventReactive(
+    input$select_cluster,
+    {
+      display_table <- cluster_selector(
+        pheno_data = pheno_query()$data,
+        clusters = clusters(),
+        cluster_number = as.numeric(input$select_cluster))
+      
+      return(display_table)
+      })
+  
+  
+  output$cluster_table <-renderDataTable(display_table())
+  observeEvent(
+    input$run_DO_enrichment,
+    {
+      output$DO_result <- renderDataTable(
+                              disease_enrichment_sql(
+                                connection = conn(),
+                                genes = display_table()[,c("MGI accession ID")])
+                              )      
+    } 
+  )
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
