@@ -123,7 +123,6 @@ ui <-  dashboardPage(
               ),
         )
         )
-         
       ),
                   
       # ==== Phenotype Analysis ======
@@ -141,16 +140,17 @@ ui <-  dashboardPage(
                                choices = list("E9.5"="E9.5","E12.5" = "E12.5","E15.5" = "E15.5","E18.5" = "E18.5","Early adult"="Early adult","Middle aged adult"="Middle aged adult","Late adult"="Late adult"), 
                                selected = "Early adult"),
             
-            # select grouping method for analysis.
-            selectInput("Param_Grouping", label = h3("Parameter Grouping"),choices = list("No Grouping" = "nogroups"), selected = "nogroups"),
+            # Select groupings to apply...
+            checkboxGroupInput("Phenotype_param_group_selection",label = h3("Parameter Grouping"), choices = NULL),
+            
+            # Query the database
             actionButton("Phenotype_Query", strong("Query Database"), class="btn-success"),
+            
+            # Show some summaries about the data the user has selected 
             verbatimTextOutput("total_records"),
             verbatimTextOutput("total_genes"),
             verbatimTextOutput("total_params"),
-            plotOutput("evaluate_groupings", height = 300, width = 450),
-            
-          ),
-          
+          ), 
           
           box(
             # Do the distance calculation
@@ -164,9 +164,6 @@ ui <-  dashboardPage(
             verbatimTextOutput("distance_status"),
             
             plotOutput("matrix_heatmap",height = 500, width = 500),
-            
-            actionButton("Visualise_pheno_heatmap", strong("Visualise Distance Matrix"), class="btn-info"),
-            
           )
         ),
         
@@ -175,6 +172,8 @@ ui <-  dashboardPage(
           height=5000,width=1500,
           box(
             h2(strong("3. Clustering")),
+            h4("Click 'run clustering' to perform clustering"),
+            h4("Optional** you may generate an elbow plot to select an optimal value for k"),
             plotOutput("phenoelbow_plot", height = 500, width = 500)
           ),
           box(
@@ -187,6 +186,7 @@ ui <-  dashboardPage(
           # Control pannel for clustering
           box(
             actionButton("run_pheno_clustering",strong("Run Clustering"),class="btn-danger"),
+            verbatimTextOutput("cluster_status"),
             conditionalPanel(
               condition = "input.select_pheno_clustering == 'kmedoid'", 
               actionButton("PhenoElbow",strong("Generate Elbow Plot"),class="btn-info"),
@@ -238,6 +238,8 @@ ui <-  dashboardPage(
           ) 
         )
       ), 
+      
+      
       
       # ==============================
       # ====== Tissue Analysis =======

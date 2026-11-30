@@ -1,11 +1,11 @@
 # source scripts.
-source("../Scripts/Cluster/Query.R")
-source("../Scripts/Cluster/Eval_Grouping.R")
-source("../Scripts/Cluster/Distance.R")
-source("../Scripts/Cluster/ClusterHeatMap.R")
-source("../Scripts/Cluster/K_medoids.R")
-source("../Scripts/Cluster/DimRed.R")
-source("../Scripts/Cluster/connect_database.R")
+source("../Scripts/App_Analysis/Query.R")
+source("../Scripts/App_Analysis/Eval_Grouping.R")
+source("../Scripts/App_Analysis/Distance.R")
+source("../Scripts/App_Analysis/ClusterHeatMap.R")
+source("../Scripts/App_Analysis/K_medoids.R")
+source("../Scripts/App_Analysis/DimRed.R")
+source("../Scripts/App_Analysis/connect_database.R")
 
 
 phenotype_data_queried          = FALSE
@@ -16,7 +16,8 @@ phenotye_dist_matrix_calculated = FALSE
 # ============================================================================ #
 server <- function(input, output, session){
   
-  # ============ Connect to the Database ================= #
+  # ====================================================== #
+  # ======= Connect to the Database (home page) ========== #
   # ====================================================== #
   
   # The eventReactive function creates a reactive conductor (a reactive expression)
@@ -43,122 +44,172 @@ server <- function(input, output, session){
   output$connection_failure <- renderText(if (isFALSE(conn())) "Connection failed, please check credentials" else NULL)
   
   
-  # ======= Query and evaluate Phenotype Data ============ #
-  # ====================================================== #  
+  # Now use the database connection to update the available parameter groupings.
+  # Create a reactive endpoint which is triggered by a change in conn()
   observeEvent(
+    eventExpr = conn(),
+    handlerExpr = {
+      # to prevent an error from arising, we only trigger this block if a 
+      # connection has been established.
+      if (!isFALSE(conn())){
+        # Query the group names. doing it like this means that if we add more 
+        # groupings in the future they will show up on the dashboard automatically.    
+        group_names <- dbGetQuery(conn(), "SELECT group_name FROM parameter_groups")
+        group_names <- setNames(group_names$group_name, group_names$group_name)
+        
+        # Display the possible groupings that can be selected.
+        updateCheckboxGroupInput(
+          session,
+          inputId="Phenotype_param_group_selection",
+          label = h3("Parameter Grouping"), 
+          choices = group_names,
+          selected= group_names
+        )
+        }
+    })
+  
+  # ====================================================== #
+  # =============== Phenotype Clustering ================= #
+  # ====================================================== #
+  
+  
+  
+  # ======= Query and evaluate Phenotype Data ============ #
+  # ====================================================== #
+  # Create a reactive expression to store the result of the query, and to help 
+  # prevent the app from crashing if the user tries to skip a step.
+  pheno_query <- eventReactive(
     input$Phenotype_Query,
-    {
+    { 
       # Take inputs from the UI and query the phenotypes data
-      pheno_data <<- query_phenotype(
-        life_stages = input$Phenotype_life_stage_selection,
-        param_grouping = input$Param_Grouping)
+      pheno_data <- query_phenotype_sql(
+          connection  = conn(),
+          life_stages = input$Phenotype_life_stage_selection,
+          param_grouping_selections = input$Phenotype_param_group_selection
+        )
+      
       # Evaluate the groupings selected
-      evaluations <- eval_phenogroups(pheno_data,input$Param_Grouping)
-      
-      # Output the phenotype data to the screen
-      output$total_records <- renderText({paste("Total Records:",evaluations[1])})
-      output$total_genes <- renderText({paste("Total Genes:",evaluations[2])})
-      output$total_params <- renderText({paste("Total Parameters:",evaluations[3]) })
-      output$evaluate_groupings <- renderPlot(evaluations[4])
-      
-      # Set this parameter to be TRUE (in the global namespace)
-      # so the user can be allowed to do the next step.
-      phenotype_data_queried <<- TRUE
+      evaluations <- eval_phenogroups(pheno_data)
+
+      return(list(
+        evaluations = evaluations,
+        data = pheno_data
+      ))
     }
   )
+  
+  # Output the data evaluations to the screen
+  output$total_records <- renderText({paste("Total Records:",pheno_query()$evaluations[1])})
+  output$total_genes <- renderText({paste("Total Genes:",pheno_query()$evaluations[2])})
+  output$total_params <- renderText({paste("Total Parameters:",pheno_query()$evaluations[3]) })
+  
   
   
   # = Calculate a distance matrix for the phenotype data = #
   # ====================================================== #
-  observeEvent(
+  dist_matrix <- eventReactive(
     input$Phenotype_distance,
     {
-      if (phenotype_data_queried){
-        # Tell the user that the calculation has started
-        output$distance_status <- renderText({"Calculating distances..... this may take a few seconds"})
-        
-        # Do the calculation
-        pheno_dist_matrix <- pheno_distmatrix(
-          in_pheno_data = pheno_data,
-          distance = input$DistanceChoice,
-          in_sig_level = input$Signif_level)
-        
-        # outputs
-        output$distance_status <- renderText({"Distance Matrix Complete!"})
-        phenotye_dist_matrix_calculated <<- TRUE        
-        
+      # Give the user some guidance if they havn't clicked the query button yet.
+      validate(need(input$Phenotype_Query > 0, "Please query the database first!"))
+      
+      
+      # Depending on the settings, the distance calculation can be slow, let the 
+      # user know it's in progress so they dont assume it's broken.
+      withProgress(message="Calculating distances..... this may take a few seconds",
+                   { # Run the function to calculate Gower distances from our dataset
+                     pheno_dist_matrix <- pheno_distmatrix(
+                       in_pheno_data = pheno_query()$data,
+                       distance = input$DistanceChoice,
+                       in_sig_level = input$Signif_level
+                       )
+                   })
+        return(
+          list(
+            phenotye_dist_matrix_calculated = TRUE,
+            d_matrix = pheno_dist_matrix
+          )  
+        )
       }
-      else{
-        output$distance_status <- renderText({"Please Query the Database First!"})
-      }
-    }
+    
   )
-  # ======== Visualise phenotypes distance matrix ======== #
+  
+  # Tell the user when the calculation is finished
+  output$distance_status <- renderText({
+    dist_matrix()
+    "Distance Matrix Complete!"
+  })
+  
+  output$matrix_heatmap <- renderPlot(cluster_heatmap(dist_matrix()$d_matrix))
+  
+  
+  
   # ====================================================== #
-  
-  observeEvent(
-    input$Visualise_pheno_heatmap,
-    {
-      if (phenotye_dist_matrix_calculated){
-        output$matrix_heatmap <- renderPlot(cluster_heatmap(pheno_dist_matrix))
-        
-      }else{
-        print("Generate distance matrix first")
-      }})
-  
-  # generate phenotype elbow plot.
-  observeEvent(
-    input$PhenoElbow,
-    output$phenoelbow_plot <- renderPlot(optimise_k(in_d_matrix=pheno_dist_matrix, randomseed=input$randomseed))
-  )
-  
   # ============== Run phenotype clustering ============== #
   # ====================================================== #
+
+  # generate phenotype elbow plot.
+  # dont need to capture this output so it can be a reactive endpoint
   observeEvent(
+    input$PhenoElbow,
+    {
+    output$phenoelbow_plot <- renderPlot(optimise_k(in_d_matrix=dist_matrix()$d_matrix, randomseed=input$randomseed))
+    }
+  )
+  
+  # We want to store clusters as a reactive expression, so do an eventreactive
+  clusters <- eventReactive(
     input$run_pheno_clustering,
     {
-      clusters <<- clustering(
-        in_d_matrix = pheno_dist_matrix,
+      validate(need(input$Phenotype_distance > 0, "Please Generate a distance matrix!"))
+      withProgress(message="Running Clustering",
+      clusters <- clustering(
+        in_d_matrix = dist_matrix()$d_matrix,
         randomseed=input$randomseed,
         cluster_method = input$select_pheno_clustering,
         k= input$k_pheno
-      )
-      
+      ))
       
       updateSelectInput(session, "select_cluster",
                         choices = seq_len(input$k_pheno),
                         selected = 1)
+      
+      return (clusters)
     }
   )
   
-    
+  # Clustering can take a while, let the user know it's on it's way
+  output$cluster_status <- renderText({
+    clusters()
+    "Clustering Complete!"
+  })
+  
+  
   # ==== Visualise phenotypes dimension reduction plot === #
   # ====================================================== #
-  observeEvent(
-    input$Visualise_pheno_heatmap,
-    {
-      if (phenotye_dist_matrix_calculated){
-        output$matrix_heatmap <- renderPlot(cluster_heatmap(pheno_dist_matrix))
-        
-      }else{
-        print("Generate distance matrix first")
-      }})
   
-  # generate phenotype elbow plot.
+  # Because we're only using UMAP and tSNE, there isnt much we can do with their embeddings 
+  # apart from visualisation, so we simply Use reactive endpoints for this section 
+  # rather than storing them in a reactive expression.
   observeEvent(
     input$Generate_pheno_dimred_plot,
     {
       output$pheno_dimred_plot <- renderPlot(
-        
-        plot_dimred(embeddings_df = get_embeddings(
-          
-          in_dist_matrix = pheno_dist_matrix,
-          random_seed=input$randomseed,
-          dimred_method = input$pheno_dimred,
-          hyper_param = input$hyper_param),
-          
+        # This also takes a while, so we wrap it in WithProgress
+        plot_dimred(
+          embeddings_df = withProgress(message = "Calculating Embeddings...",
+                                       get_embeddings(
+                                          in_dist_matrix = dist_matrix()$d_matrix,
+                                          random_seed=input$randomseed,
+                                          dimred_method = input$pheno_dimred,
+                                          hyper_param = input$hyper_param)),
+          # Decide whether to highlight the clusters
           include_clusters=input$pheno_include_clustering,
-          cluster_df = clusters
+          cluster_df = clusters()
         )
       )})
 }
+
+
+
+

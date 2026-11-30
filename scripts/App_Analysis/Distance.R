@@ -16,13 +16,13 @@ library(prabclus)
 # Define some external functions to avoid repeating code.
 get_mode <- function(x) {names(which.max(table(x)))}
 
-
 pheno_distmatrix <- function(in_pheno_data,in_sig_level,distance){
   # First identify which values are significant
   in_pheno_data$sig_phenotype <- in_pheno_data$p_value < in_sig_level
   
-  # If pooling the data from multiple life stages, or in rare cases for the same life stage (sex and zygosity are not given)
+  # If pooling the data from multiple life stages, or in rare cases for the same life stage (sex and Zygosity are not given)
   # there are genes with multiple values for the same parameter.
+  # Similar situation occurs for parameter groupings, where there are multiple readings for the same "parameter_group"
   # In these situations, we take the most common non-NA result for that gene and that parameter.
   in_pheno_data_long <- in_pheno_data[!is.na(in_pheno_data$sig_phenotype),] %>% 
     group_by(gene_accession_id,parameter_stable_id) %>%
