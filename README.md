@@ -1,11 +1,25 @@
 # CurlyDB <br>
+#### An SQL database and RShiny Dashboard for Mouse phenotype-genotype Exploration<br>
+
 <img src="Dashboard/Images/CurlyMouse_Big_blank.png" alt="CurlyMouse" width="200">
 
 ### `Dashboard/`
 
 The Dashboard can be run from `app.R`. (Note: you must load the database first) 
 
-Scripts required to run the dashboard are found under `scripts/App_Analysis`
+### `Database/`
+
+> see `Database/dump-curlydb-202611282215.sql` to download the full database.
+
+> see `Database/README.md` to for download instructions.
+
+### `scripts/`
+
+> Scripts required to run the dashboard are found under `scripts/App_Analysis`
+
+> Cleaning Scripts are found under `scripts/Cleaning`
+
+> SQL scripts used to populate/query the database `scripts/database`
 
 ### `Results/`
 
@@ -21,11 +35,6 @@ A full collection of unprocessed datasets used to create the database.
 
 > See ``Data/README.md`` for details of external datasets used.
 
-### `Database/`
-
->  See `Database/README.md` to view the schema. 
-
-> see `dump-curlydb-202611282215.sql` to download the full database.
 
 ### `renv/`
 
