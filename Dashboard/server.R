@@ -1,5 +1,5 @@
 # source scripts.
-source("../scripts/App_Analysis/Query.R")
+source("../scripts/App_Analysis/pheno_cluster_query.R")
 source("../scripts/App_Analysis/Eval_Grouping.R")
 source("../scripts/App_Analysis/Distance.R")
 source("../scripts/App_Analysis/ClusterHeatMap.R")
@@ -8,10 +8,8 @@ source("../scripts/App_Analysis/DimRed.R")
 source("../scripts/App_Analysis/connect_database.R")
 source("../scripts/App_Analysis/View_Clusters.R")
 source("../scripts/App_Analysis/disease_enrichment.R")
+source("../scripts/App_Analysis/PheWAS.R")
 
-
-phenotype_data_queried          = FALSE
-phenotye_dist_matrix_calculated = FALSE
 
 # ============================================================================ #
 # ================================== Server ================================== #
@@ -92,14 +90,36 @@ server <- function(input, output, session){
                             ON a.gene_accession_id = mg.gene_accession_id;")
       
       output$Genes_Selection <- renderDataTable(genes,selection = "single",  rownames = FALSE)
+      
       return(genes)
     }
   )
+  
   
   output$gene_shower <- renderText({
     genes()[input$Genes_Selection_rows_selected,1]
   })
   
+  observeEvent(
+    input$Genes_Selection_rows_selected,
+    {
+      phewas <- phewas_plot(
+        connection = conn(),
+        gene=genes()[input$Genes_Selection_rows_selected,1],
+        random_seed=input$randomseed,
+        sig_level = input$Signif_level
+      )
+      
+      output$PheWas_plot <- renderPlot(phewas$plot)
+      output$gene_phenotype_scores<- renderDataTable(phewas$phewas_data)
+      
+      
+    }
+    
+  )
+  
+
+
   # ====================================================== #
   # =========== Targeted Phenotype Analysis ============== #
   # ====================================================== #
@@ -246,6 +266,8 @@ server <- function(input, output, session){
     clusters()
     "Clustering Complete!"
   })
+  
+  
   
   # ==== Visualise phenotypes dimension reduction plot === #
   # ====================================================== #

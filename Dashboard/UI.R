@@ -70,7 +70,7 @@ ui <-  dashboardPage(
                 tags$a(href="https://github.com/timomra/CurlyDB", "https://github.com/timomra/CurlyDB"),br(),br(),
                 
                 h4(strong("Database Schema:")),            
-                tags$img(src = "db/Schema.svg", height = "350px",
+                tags$img(src = "db/Schema_workbench_img_D2.png", height = "350px",
                          style = "display: block; margin: 0 auto;")            
                 ),
           ),
@@ -137,7 +137,10 @@ ui <-  dashboardPage(
             box(
               width = 12,
               h3(strong(textOutput("gene_shower"))),
-              plotOutput("pheno_dimred_plot", height = 500, width = 600)
+              
+              plotOutput("PheWas_plot", height = 500, width = 600),
+              
+              dataTableOutput("gene_phenotype_scores")
             )
           ) 
         )
@@ -159,7 +162,7 @@ ui <-  dashboardPage(
             box(
               width=12,
               h3(strong(textOutput("pheno_shower"))),
-              plotOutput("phene_plot", height = 500, width = 600)
+              plotOutput("somethingplot", height = 500, width = 600)
             )
           ) 
         
