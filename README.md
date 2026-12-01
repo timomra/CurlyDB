@@ -9,7 +9,7 @@ Scripts required to run the dashboard are found under `scripts/App_Analysis`
 
 ### `Results/`
 
-Results of QC checks, Data Cleaning and from dashboard
+Results of QC checks and Data Cleaning
 
 > See `QC/` for quality check results 
 
