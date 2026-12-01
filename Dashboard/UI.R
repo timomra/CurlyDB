@@ -7,7 +7,8 @@ library(DT)
 
 
 addResourcePath("images", "Images")
-addResourcePath("db","../Database/images")
+addResourcePath("db","../database/images")
+
 
 # ============================================================================ #
 # ============================== User interface ============================== #
@@ -25,20 +26,20 @@ ui <-  dashboardPage(
     )
   ),
   
-  # ==============================
-  # =========== Sidebar ==========
-  # ==============================  
+  # ==============================  # ==============================
+  # =========== Sidebar ==========  # ==============================
+  # ==============================  # ==============================  
   dashboardSidebar(
     sidebarMenu(
       menuItem("Home", tabName="Home", icon=icon("book", lib = "glyphicon")),
-      menuItem("Phenotype Analysis", tabName="Phenotype_Analysis", icon=icon("grain",lib = "glyphicon")),
-      menuItem("Tissue Analysis", tabName="Tissue_Analysis", icon=icon("eye-open",lib = "glyphicon")),
-      menuItem("Manhattan Plot", tabName="Manhattan_Plot", icon=icon("equalizer",lib = "glyphicon"))
+      menuItem("Targetted Gene Analysis", tabName="Target_gene_analysis", icon=icon("flash",lib = "glyphicon")),
+      menuItem("Targetted Phenotype Analysis", tabName="Target_phene_analysis", icon=icon("eye-open",lib = "glyphicon")),
+      menuItem("Phenotype Clustering", tabName="Phenotype_Clustering", icon=icon("search",lib = "glyphicon"))
     )),
   
-  # ==============================
-  # =========== Body =============
-  # ==============================
+  # ==============================  # ==============================
+  # =========== Body =============  # ==============================
+  # ==============================  # ==============================
   dashboardBody(
     tabItems(
       # ==============================
@@ -79,27 +80,18 @@ ui <-  dashboardPage(
                 width = 12,
                 # DB connection
                 title=h3("Database Connection"),
-                
                 uiOutput("connection_status"),
-                
-                
                 textInput(inputId = "db_host",
                           label="Server Host:","localhost"),
-                
                 numericInput(inputId = "db_port",
                           label="port:",3306),
-                
                 textInput(inputId = "db_dbname",
                           label="Database Name:","curlydb"),
-                
                 textInput(inputId = "db_username",
                           label="Username:","root"),
-                
-                textInput(inputId = "db_password",
-                          label="Password:","password"),
-                
+                passwordInput(inputId = "db_password",
+                          label="Password:",""),
                 actionButton("test_connection", strong("test_connection"), class="btn-info"),
-                
                 verbatimTextOutput("connection_failure")
 
                 
@@ -124,11 +116,60 @@ ui <-  dashboardPage(
         )
         )
       ),
+      # ==============================
+      # === Targeted Gene Analysis === 
+      # ==============================
+      # 1. They want the ability to select a particular knockout mouse and visualise the statistical scores of all phenotypes tested. The plot should intuitively show the phenotypes that are significantly affected by the gene knockout.
+      tabItem(
+        tabName ="Target_gene_analysis",
+        fixedRow(
+          column(
+            #### SELECT gene for analysis
+            width=4,
+            box(
+              width = 12,
+              h2(strong("Targeted Gene Analysis")),
+              dataTableOutput("Genes_Selection")
+              )
+            ), 
+          column(
+            width=8,
+            box(
+              width = 12,
+              h3(strong(textOutput("gene_shower"))),
+              plotOutput("pheno_dimred_plot", height = 500, width = 600)
+            )
+          ) 
+        )
+      ),
+      # ==============================
+      # = Targeted Phenotype Analysis 
+      # ==============================
+      # The collaborator also wishes to visualise the statistical scores of all knockout mice for a selected phenotype.
+      tabItem(
+        tabName ="Target_phene_analysis",
+        fixedRow(
+          #### SELECT Phenotype 
+            box(
+              width=12,
+              h2(strong("Targeted Phenotype Analysis")),
+              dataTableOutput("Phenotype_Selection")),
+        ),
+        fixedRow(
+            box(
+              width=12,
+              h3(strong(textOutput("pheno_shower"))),
+              plotOutput("phene_plot", height = 500, width = 600)
+            )
+          ) 
+        
+      ),
+      
                   
-      # ==== Phenotype Analysis ======
+      # === Phenotype Clustering =====
       # ==============================
       tabItem(
-        tabName = "Phenotype_Analysis",
+        tabName = "Phenotype_Clustering",
         
         fluidRow(
           # Data Selection
@@ -141,7 +182,12 @@ ui <-  dashboardPage(
                                selected = "Early adult"),
             
             # Select groupings to apply...
-            checkboxGroupInput("Phenotype_param_group_selection",label = h3("Parameter Grouping"), choices = NULL),
+            checkboxGroupInput("Phenotype_param_group_selection",
+                               label = tagList(
+                                 h3("Parameter Grouping"),
+                                 h5("Deselect any parameter groupings you don't want CurlyDB to make")
+                               ),
+                               choices = NULL),
             
             # Query the database
             actionButton("Phenotype_Query", strong("Query Database"), class="btn-success"),
@@ -159,7 +205,7 @@ ui <-  dashboardPage(
             
             selectInput("DistanceChoice", label = ("Select Distance Metric:"),
                         choices = list("Gower (Asymmetric Binary)" = "gower_Asym", "Gower (Symmetric Binary)"="gower_Sym"),
-                        selected = "Gower (Symmetric Binary)"),
+                        selected = "gower_Sym"),
             actionButton("Phenotype_distance", strong("Calculate Distances"), class="btn-warning"),
             verbatimTextOutput("distance_status"),
             
@@ -194,7 +240,7 @@ ui <-  dashboardPage(
               # Run the clustering
               selectInput("select_pheno_clustering", label = h3("Clustering"),
                           choices = list("k-Medoids" = "kmedoid"),
-                          selected = 1),
+                          selected = "kmedoid"),
               
               numericInput("k_pheno", label=h3("k"), value = 10)
             )),
@@ -206,7 +252,7 @@ ui <-  dashboardPage(
             
             selectInput("pheno_dimred", label = h3("Dimension Reduction"), 
                         choices = list("UMAP" = "umap", "t-SNE" = "tsne"), 
-                        selected = "UMAP"),
+                        selected = "umap"),
             
             # Allow users to select the hyperparameters perplexity OR n neighbours 
             # depending on whether t-SNE or UMAP were selected. 
@@ -216,11 +262,11 @@ ui <-  dashboardPage(
             # for k they picked.
             conditionalPanel(
               condition = "input.pheno_dimred == 'tsne'",
-              numericInput("hyper_param", label=h3("t-SNE perplexity"), value = 30)
+              numericInput("tsne_perplexity", label=h3("t-SNE perplexity"), value = 30)
             ),
             conditionalPanel(
               condition = "input.pheno_dimred == 'umap'",
-              numericInput("hyper_param", label=h3("UMAP n neighbours"), value = 30)
+              numericInput("umap_neighbours", label=h3("UMAP n neighbours"), value = 30)
             )
           ),
         ),
@@ -242,19 +288,7 @@ ui <-  dashboardPage(
             dataTableOutput("cluster_table")
           ) 
         )
-      ), 
-      
-      
-      
-      # ==============================
-      # ====== Tissue Analysis =======
-      # ==============================
-      tabItem(
-        tabName = "Tissue_Analysis",
-        
       )
-      
-      
     )))
 
 

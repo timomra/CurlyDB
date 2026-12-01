@@ -1,13 +1,13 @@
 # source scripts.
-source("../Scripts/App_Analysis/Query.R")
-source("../Scripts/App_Analysis/Eval_Grouping.R")
-source("../Scripts/App_Analysis/Distance.R")
-source("../Scripts/App_Analysis/ClusterHeatMap.R")
-source("../Scripts/App_Analysis/K_medoids.R")
-source("../Scripts/App_Analysis/DimRed.R")
-source("../Scripts/App_Analysis/connect_database.R")
-source("../Scripts/App_Analysis/View_Clusters.R")
-source("../Scripts/App_Analysis/disease_enrichment.R")
+source("../scripts/App_Analysis/Query.R")
+source("../scripts/App_Analysis/Eval_Grouping.R")
+source("../scripts/App_Analysis/Distance.R")
+source("../scripts/App_Analysis/ClusterHeatMap.R")
+source("../scripts/App_Analysis/K_medoids.R")
+source("../scripts/App_Analysis/DimRed.R")
+source("../scripts/App_Analysis/connect_database.R")
+source("../scripts/App_Analysis/View_Clusters.R")
+source("../scripts/App_Analysis/disease_enrichment.R")
 
 
 phenotype_data_queried          = FALSE
@@ -20,6 +20,7 @@ server <- function(input, output, session){
   
   # ====================================================== #
   # ======= Connect to the Database (home page) ========== #
+  # ==== (also update UI features that rely on the db) === #
   # ====================================================== #
   
   # The eventReactive function creates a reactive conductor (a reactive expression)
@@ -50,25 +51,86 @@ server <- function(input, output, session){
   # Create a reactive endpoint which is triggered by a change in conn()
   observeEvent(
     eventExpr = conn(),
-    handlerExpr = {
+    {
       # to prevent an error from arising, we only trigger this block if a 
       # connection has been established.
-      if (!isFALSE(conn())){
-        # Query the group names. doing it like this means that if we add more 
-        # groupings in the future they will show up on the dashboard automatically.    
-        group_names <- dbGetQuery(conn(), "SELECT group_name FROM parameter_groups")
-        group_names <- setNames(group_names$group_name, group_names$group_name)
-        
-        # Display the possible groupings that can be selected.
-        updateCheckboxGroupInput(
-          session,
-          inputId="Phenotype_param_group_selection",
-          label = h3("Parameter Grouping"), 
-          choices = group_names,
-          selected= group_names
-        )
-        }
+      req(!isFALSE(conn()))
+      
+      # Query the group names. doing it like this means that if we add more 
+      # groupings in the future they will show up on the dashboard automatically.    
+      group_names <- dbGetQuery(conn(), "SELECT group_name FROM parameter_groups")
+      group_names <- setNames(group_names$group_name, group_names$group_name)
+      
+      # Display the possible groupings that can be selected.
+      updateCheckboxGroupInput(
+        session,
+        inputId="Phenotype_param_group_selection",
+        label = h3("Parameter Grouping"), 
+        choices = group_names,
+        selected= group_names
+      ) 
     })
+  
+  
+  # ====================================================== #
+  # ============== Targeted Gene Analysis ================ #
+  # ====================================================== #
+  # update the selectable genes
+  genes <- eventReactive(
+    eventExpr = conn(),
+    {
+      # to prevent an error from arising, we only trigger this block if a 
+      # connection has been established.
+      req(!isFALSE(conn()))
+      
+      # Query the gene names for which we have analysis data.  
+      genes <- dbGetQuery(conn(),
+                          "                    
+                          SELECT DISTINCT mg.gene_symbol
+                          FROM mouse_genes mg 
+                          JOIN analyses a 
+                            ON a.gene_accession_id = mg.gene_accession_id;")
+      
+      output$Genes_Selection <- renderDataTable(genes,selection = "single",  rownames = FALSE)
+      return(genes)
+    }
+  )
+  
+  output$gene_shower <- renderText({
+    genes()[input$Genes_Selection_rows_selected,1]
+  })
+  
+  # ====================================================== #
+  # =========== Targeted Phenotype Analysis ============== #
+  # ====================================================== #
+  
+  # update the selectable phenotypes 
+  pheneotypes <- eventReactive(
+    eventExpr = conn(),
+    {
+      # to prevent an error from arising, we only trigger this block if a 
+      # connection has been established.
+      req(!isFALSE(conn()))
+      
+      # Query the gene names for which we have analysis data.  
+      pheneotypes <- dbGetQuery(conn(),
+                          "
+                          SELECT a.parameter_id,p.parameter_name, ip.procedure_name, ip.description   
+                          FROM analyses a
+                          JOIN parameters p 
+                          ON a.p_value = p.parameter_stable_id 
+                          JOIN impc_procedures ip 
+                          ON p.procedure_id = ip.procedure_id")
+      
+      output$Phenotype_Selection <- renderDataTable(pheneotypes(),selection = "single",  rownames = FALSE)
+      return(pheneotypes)
+    })
+  
+    output$pheno_shower <- renderText({
+      pheneotypes()[input$Phenotype_Selection_rows_selected,1]
+  })
+  
+  
   
   # ====================================================== #
   # =============== Phenotype Clustering ================= #
@@ -145,7 +207,6 @@ server <- function(input, output, session){
   
   
   
-  # ====================================================== #
   # ============== Run phenotype clustering ============== #
   # ====================================================== #
 
@@ -203,7 +264,7 @@ server <- function(input, output, session){
                                           in_dist_matrix = dist_matrix()$d_matrix,
                                           random_seed=input$randomseed,
                                           dimred_method = input$pheno_dimred,
-                                          hyper_param = input$hyper_param)),
+                                          hyper_param = if (input$pheno_dimred == "tsne") input$tsne_perplexity else input$umap_neighbours)),
           # Decide whether to highlight the clusters
           include_clusters=input$pheno_include_clustering,
           cluster_df = clusters()
@@ -219,6 +280,8 @@ server <- function(input, output, session){
   display_table <- eventReactive(
     input$select_cluster,
     {
+      validate(need(input$run_pheno_clustering > 0,
+                    "Run clustering firs!"))
       display_table <- cluster_selector(
         pheno_data = pheno_query()$data,
         clusters = clusters(),

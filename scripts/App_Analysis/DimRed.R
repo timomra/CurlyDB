@@ -37,9 +37,6 @@ get_embeddings <- function(in_dist_matrix,random_seed,dimred_method,hyper_param 
 }
 
 
-
-
-
 plot_dimred <- function(embeddings_df,include_clusters,cluster_df){
   # Assumes an embeddings df of the form
   
@@ -52,10 +49,10 @@ plot_dimred <- function(embeddings_df,include_clusters,cluster_df){
                  shape=21, stroke=0.8, size=3, alpha=0.8,
                  colour = "black")
   } else {
-    p <- ggplot(data=embedding_clusters_labelled, aes(x=.data[[cols[2]]], y=.data[[cols[3]]]))+
+    cols <- colnames(embeddings_df)
+    p <- ggplot(data=embeddings_df, aes(x=.data[[cols[1]]], y=.data[[cols[2]]]))+
       geom_point(shape=21, stroke=0.8, size=3, alpha=0.8,
-                 colour = "black",fill="black")
-    
+                 colour = "black", fill="black")
   }
   
   

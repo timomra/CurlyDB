@@ -7,8 +7,6 @@ library(DBI)
 library(RMariaDB)
 
 
-
-
 # test the connection using our connection_tester function.
 # uses the values from the input boxes as reactive sources
 # returns a connector object, OR FALSE depending on the outcome 
@@ -37,10 +35,3 @@ conn_status_message <- function(conn_conductor){
     return(span(h4(strong("Not connected")), style=paste0("color:","red")))
   }else {return(span(h4(strong("Connected!")), style=paste0("color:","green")))}}
 
-
-# connection_tester(
-#   host_in="localhost",
-#   port_in=3306,
-#   username_in="root", 
-#   password_in="Diphenyleneiodonium",
-#   dbname_in="curlydb")
