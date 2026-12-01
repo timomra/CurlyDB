@@ -39,13 +39,11 @@ phewas_plot <-function(connection,gene,random_seed,sig_level){
   getPalette <- colorRampPalette(brewer.pal(9, "Set1"))
   
   # Create the plot 
-  p <- ggplot(data=phewas_data, aes(x=group_name,y=log10, color=group_name)) +
-    scale_colour_manual(values = getPalette(colourCount)) +
+  p <- ggplot(data=phewas_data, aes(x=group_name,y=log10,fill=group_name)) +
     theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1), legend.position = "none") +
-    geom_jitter(width = 0.1,)+
+    geom_jitter(width = 0.1,shape=21, stroke=0.8,aes(size=log10),colour = "black")+
     geom_hline(yintercept =  -log10(sig_level),)+
-    labs(color="group_name", 
-         size="log10",
+    labs(
          x="Parameter Group", 
          y="-log10(p-value)",
          main = "PheWAS plot")
@@ -58,7 +56,12 @@ phewas_plot <-function(connection,gene,random_seed,sig_level){
 
   return(list(
     plot=p,
-    phewas_data = phewas_data))
+    phewas_data = phewas_data_clean))
 }
+
+
+
+
+
 
 

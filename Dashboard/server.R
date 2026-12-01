@@ -112,13 +112,8 @@ server <- function(input, output, session){
       
       output$PheWas_plot <- renderPlot(phewas$plot)
       output$gene_phenotype_scores<- renderDataTable(phewas$phewas_data)
-      
-      
     }
-    
   )
-  
-
 
   # ====================================================== #
   # =========== Targeted Phenotype Analysis ============== #
@@ -134,28 +129,43 @@ server <- function(input, output, session){
       
       # Query the gene names for which we have analysis data.  
       pheneotypes <- dbGetQuery(conn(),
-                          "
-                          SELECT a.parameter_id,p.parameter_name, ip.procedure_name, ip.description   
-                          FROM analyses a
-                          JOIN parameters p 
-                          ON a.p_value = p.parameter_stable_id 
-                          JOIN impc_procedures ip 
-                          ON p.procedure_id = ip.procedure_id")
+                                      "
+                                      SELECT p.parameter_stable_id, p.parameter_name, p.parameter_description , ip.procedure_name 
+                                      FROM parameters p
+                                      LEFT JOIN impc_procedures ip 
+                                      	ON ip.procedure_id = p.procedure_id 
+                                      WHERE p.parameter_stable_id IN (SELECT parameter_id FROM analyses)
+                                      ")
       
       output$Phenotype_Selection <- renderDataTable(pheneotypes(),selection = "single",  rownames = FALSE)
-      return(pheneotypes)
-    })
+      return(pheneotypes)})
   
-    output$pheno_shower <- renderText({
-      pheneotypes()[input$Phenotype_Selection_rows_selected,1]
-  })
+  output$pheno_shower <- renderText({
+      pheneotypes()[input$Phenotype_Selection_rows_selected,1]})
   
+  
+  observeEvent(
+    input$Phenotype_Selection_rows_selected,
+    {
+      phen_target  <- targetted_phenotype_plot(
+        connection = conn(),
+        phen_id = pheneotypes()[input$Phenotype_Selection_rows_selected,1],
+        sig_lev = input$Signif_level)
+      
+      # As we dont know how many gene's phenotype scores will arise from the query, 
+      # we use this lamba expression to dynamically set height
+      output$Gene_assoc_with_pheno <- renderPlot(phen_target$target_phen_plot, height = function(){100 + 15 * nrow(phen_target$target_phen_data)})
+      
+      output$phenotargetdatatable <- renderDataTable(phen_target$target_phen_data)
+      
+      
+    } 
+  )
   
   
   # ====================================================== #
   # =============== Phenotype Clustering ================= #
   # ====================================================== #
-  
   
   
   # ======= Query and evaluate Phenotype Data ============ #
@@ -294,7 +304,6 @@ server <- function(input, output, session){
       )})
   
   
-  
   # ============= Display Selected Clusters ============== #
   # ====================================================== #
   # We will be using the selected cluster data as a reactive conductor, so we use 
@@ -303,7 +312,7 @@ server <- function(input, output, session){
     input$select_cluster,
     {
       validate(need(input$run_pheno_clustering > 0,
-                    "Run clustering firs!"))
+                    "Run clustering first!"))
       display_table <- cluster_selector(
         pheno_data = pheno_query()$data,
         clusters = clusters(),
@@ -311,7 +320,6 @@ server <- function(input, output, session){
       
       return(display_table)
       })
-  
   
   output$cluster_table <-renderDataTable(display_table())
   observeEvent(

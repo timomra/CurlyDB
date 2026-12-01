@@ -9,7 +9,6 @@ library(DT)
 addResourcePath("images", "Images")
 addResourcePath("db","../database/images")
 
-
 # ============================================================================ #
 # ============================== User interface ============================== #
 # ============================================================================ #
@@ -159,16 +158,24 @@ ui <-  dashboardPage(
               dataTableOutput("Phenotype_Selection")),
         ),
         fixedRow(
+          column(
+            width=6,
             box(
               width=12,
+              # Show the name (parameter ID) of the phenotype we are viewing.
               h3(strong(textOutput("pheno_shower"))),
-              plotOutput("somethingplot", height = 500, width = 600)
-            )
-          ) 
-        
-      ),
-      
-                  
+              plotOutput("Gene_assoc_with_pheno", height = "auto", width = 600)
+            )),
+          column(
+            width=6,
+            box(
+              h4(strong("Examine Phenotype Scores")),
+              width=12,
+              dataTableOutput("phenotargetdatatable"))
+                
+            ))),
+
+
       # === Phenotype Clustering =====
       # ==============================
       tabItem(
@@ -232,7 +239,7 @@ ui <-  dashboardPage(
         ),
         
         fixedRow(
-          # Control pannel for clustering
+          # Control panel for clustering
           box(
             actionButton("run_pheno_clustering",strong("Run Clustering"),class="btn-danger"),
             verbatimTextOutput("cluster_status"),
