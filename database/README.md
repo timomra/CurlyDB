@@ -23,3 +23,7 @@
 `show tables;`
 
 Which should list all tables found in the schema.
+
+---
+
+![CurlyDB database schema](images/Schema_workbench_img_D2.png)
