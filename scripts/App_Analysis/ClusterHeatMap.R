@@ -5,13 +5,14 @@ library(pheatmap)
 
 
 cluster_heatmap <- function(in_dist_matrix, distance_metric){
-  # Replace NA values with 1 to allow clustering algorithm.
-  in_dist_matrix[is.na(in_dist_matrix)] <- 1
+  
+  # set gene label size depending on how big the dataframe is 
+  label_size <- min(10, max(1, 300 / nrow(in_dist_matrix)))
+  
 
   
     heat <- pheatmap(
-      as.dist(in_dist_matrix),
-      
+      in_dist_matrix,
       # Due to the sparsity of shared parameters in the dataset, hierarchical clustering
       # can be less informative, as the algorithm needs to sequentially pick the
       # "next closest" cluster However if genes have only a few shared parameters, and 
@@ -21,7 +22,8 @@ cluster_heatmap <- function(in_dist_matrix, distance_metric){
       # clustering has been turned off.
       cluster_rows=FALSE, cluster_cols=FALSE,
       
-      show_rownames  = FALSE,show_colnames  = FALSE,
+      fontsize_row = label_size, fontsize_col = label_size,
+      
       color = viridis(5, direction = -1),
       
       # prevents it from being drawn in Rstudio.

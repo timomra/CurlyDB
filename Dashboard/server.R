@@ -16,7 +16,7 @@ source("../scripts/App_Analysis/Phenotype_targetted.R")
 # ============================================================================ #
 server <- function(input, output, session){
   
-  # ====================================================== #
+  # ====================================================== # 
   # ======= Connect to the Database (home page) ========== #
   # ==== (also update UI features that rely on the db) === #
   # ====================================================== #
@@ -95,7 +95,8 @@ server <- function(input, output, session){
     }
   )
   
-  
+  # outputs the name of the selected gene to the screen 
+  # (while conveniently also ensuring that the lazy reactive expression gets triggered)
   output$gene_shower <- renderText({
     genes()[input$Genes_Selection_rows_selected,1]
   })
@@ -106,7 +107,7 @@ server <- function(input, output, session){
       phewas <- phewas_plot(
         connection = conn(),
         gene=genes()[input$Genes_Selection_rows_selected,1],
-        random_seed=input$randomseed,
+        random_seed=input$randomseed,    # <- as we're using a jitter plot, we need to use a random seed.
         sig_level = input$Signif_level
       )
       
