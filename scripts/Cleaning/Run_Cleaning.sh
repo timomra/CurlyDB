@@ -27,12 +27,12 @@ cd ../..
 
 #====== 2. run the SOP cleaning
 
-Rscript Scripts/Cleaning/2-1_data_cleaning_structural_validation.R
+Rscript scripts/Cleaning/2-1_data_cleaning_structural_validation.R
 
-Rscript Scripts/Cleaning/2-2_data_cleaning_sop.R
+Rscript scripts/Cleaning/2-2_data_cleaning_sop.R
 
 
 ## 3. Run the spelling corrections and Dataset Restructuring and generate the final datasets
-Rscript Scripts/Cleaning/3-1_SpellCheck_Cleaning.R
+Rscript scripts/Cleaning/3-1_SpellCheck_Cleaning.R
 
-Rscript Scripts/Cleaning/3-2_Dataset_Structuring.R
+Rscript scripts/Cleaning/3-2_Dataset_Structuring.R
