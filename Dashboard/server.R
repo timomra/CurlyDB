@@ -130,7 +130,7 @@ server <- function(input, output, session){
       # Query the gene names for which we have analysis data.  
       pheneotypes <- dbGetQuery(conn(),
                                       "
-                                      SELECT p.parameter_stable_id, p.parameter_name, p.parameter_description , ip.procedure_name 
+                                      SELECT p.parameter_stable_id, p.parameter_name, ip.procedure_name 
                                       FROM parameters p
                                       LEFT JOIN impc_procedures ip 
                                       	ON ip.procedure_id = p.procedure_id 
