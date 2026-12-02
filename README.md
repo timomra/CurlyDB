@@ -1,5 +1,5 @@
 # CurlyDB <br>
-#### An SQL database and RShiny Dashboard for Mouse phenotype-genotype exploration<br>
+#### An SQL database and RShiny Dashboard for Mouse genotype-phenotype exploration<br>
 
 <img src="Dashboard/Images/CurlyMouse_Big_blank.png" alt="CurlyMouse" width="200">
 
