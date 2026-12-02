@@ -9,7 +9,7 @@ source("../scripts/App_Analysis/connect_database.R")
 source("../scripts/App_Analysis/View_Clusters.R")
 source("../scripts/App_Analysis/disease_enrichment.R")
 source("../scripts/App_Analysis/PheWAS.R")
-
+source("../scripts/App_Analysis/Phenotype_targetted.R")
 
 # ============================================================================ #
 # ================================== Server ================================== #

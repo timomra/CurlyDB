@@ -27,7 +27,7 @@ targetted_phenotype_plot <- function(connection,phen_id,sig_lev){
     labs(
       title    = paste("Gene associations") ,
       x        = "-log10[p]",
-      y        = "Gene symbol", 
+      y        = "Gene symbol",
       )
   
   return(

@@ -14,5 +14,5 @@ Please ensure all information and its relevant relationships are incorporated in
 For this task you are welcome to go get more relevant information if time and your capacity permits but this is optional.   The data was retrieved from here:  https://www.informatics.jax.org/downloads/reports/
 
 
-Human Marker Symbol	Human Entrez Gene ID	Mouse Marker Symbol	MGI Marker Accession ID	High-level Mammalian Phenotype ID
+Human Marker Symbol	Human Entrez Gene ID	Mouse Marker Symbol	MGI Marker Accession ID	High-level Mammalian Phenotype ID 
 (comma-delimited)
